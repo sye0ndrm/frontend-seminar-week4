@@ -1514,3 +1514,144 @@ a:focus-visible {
     height: 54px;
   }
 }
+
+/* 검색 및 회원 기능 */
+.account-nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.account-nav a,
+.account-nav button {
+  color: inherit;
+  text-decoration: none;
+}
+.account-nav button,
+.favorite-action > button:not(.button) {
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid #d4d9cd;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font: inherit;
+}
+.account-nav button:disabled,
+.favorite-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.search-form {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 28px;
+}
+.search-form label,
+.login-form label {
+  font-weight: 600;
+}
+.search-field {
+  display: flex;
+  gap: 8px;
+}
+.search-field input,
+.login-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid #cbd2c3;
+  border-radius: 10px;
+  background: #fff;
+  color: #253126;
+  font: inherit;
+}
+.search-field button {
+  flex-shrink: 0;
+  border: 0;
+  background: transparent;
+  color: #496241;
+  cursor: pointer;
+}
+.account-panel {
+  max-width: 440px;
+  margin: 40px auto;
+  padding: 32px;
+  border: 1px solid #e0e4da;
+  border-radius: 18px;
+  background: #fff;
+}
+.account-panel h1 {
+  margin: 8px 0 16px;
+}
+.login-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+}
+.login-form button {
+  margin-top: 12px;
+}
+.form-error,
+.favorite-action [role="alert"] {
+  color: #a2382c;
+}
+.favorite-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0;
+}
+.favorite-action p {
+  flex-basis: 100%;
+  margin: 0;
+}
+.favorite-button {
+  border: 1px solid #c5cfbb;
+  background: #f4f7f0;
+  color: #3a5630;
+  cursor: pointer;
+}
+.favorite-button.selected {
+  color: #884239;
+  border-color: #e4bfb7;
+  background: #fff3ef;
+}
+.profile-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.profile-info dt {
+  color: #6d7669;
+  font-size: 13px;
+}
+.profile-info dd {
+  margin: 6px 0 0;
+  font-weight: 600;
+}
+.favorite-card {
+  min-width: 0;
+}
+@media (max-width: 680px) {
+  .header-inner {
+    gap: 14px;
+    flex-wrap: wrap;
+    height: auto;
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+  .account-nav {
+    gap: 10px;
+    font-size: 12px;
+  }
+  .account-panel {
+    padding: 24px;
+    margin: 20px auto;
+  }
+  .search-field {
+    flex-wrap: wrap;
+  }
+}

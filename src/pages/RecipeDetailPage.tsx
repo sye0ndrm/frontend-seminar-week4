@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { FavoriteButton } from "../components/FavoriteButton.tsx";
 import { RecipeImage } from "../components/RecipeCard.tsx";
 import { RecipeReview } from "../components/RecipeReview.tsx";
 import { RelatedRecipes } from "../components/RelatedRecipes.tsx";
@@ -15,7 +16,10 @@ export function RecipeDetailPage({
   backHref: string;
   canGoBack: boolean;
 }) {
-  const load = useCallback(() => getRecipeById(recipeId), [recipeId]);
+  const load = useCallback(
+    (signal: AbortSignal) => getRecipeById(recipeId, signal),
+    [recipeId],
+  );
   const { data: recipe, loading, error, retry } = useRecipeRequest(load);
   return (
     <>
@@ -81,6 +85,7 @@ export function RecipeDetailPage({
                   </dd>
                 </div>
               </dl>
+              <FavoriteButton recipe={recipe} />
               <div className="detail-tags">
                 {recipe.tags.map((tag) => (
                   <span key={tag}>{tag}</span>
@@ -150,7 +155,7 @@ export function RecipeDetailPage({
             </dl>
           </section>
           <RecipeReview recipeId={recipe.id} />
-          <RelatedRecipes key={recipe.id} recipeId={recipe.id} />
+          <RelatedRecipes key={recipe.id} recipe={recipe} />
         </>
       )}
     </>

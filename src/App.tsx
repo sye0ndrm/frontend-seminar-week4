@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { AccountNavigation } from "./components/AccountNavigation.tsx";
+import { readRoute } from "./lib/routes.ts";
 import { LoginPage } from "./pages/LoginPage.tsx";
 import { MyPage } from "./pages/MyPage.tsx";
-import { readRoute } from "./lib/routes.ts";
 import { RecipeDetailPage } from "./pages/RecipeDetailPage.tsx";
 import { RecipeListPage } from "./pages/RecipeListPage.tsx";
 import "./App.css";
@@ -14,7 +14,7 @@ function useHashRoute() {
 
     return {
       route,
-      backHref: (route.kind === "list" || route.kind === "profile") ? hash : "#/",
+      backHref: route.kind === "list" || route.kind === "profile" ? hash : "#/",
       canGoBack: false,
     };
   });
@@ -50,7 +50,10 @@ function useHashRoute() {
 
       setState((previous) => ({
         route,
-        backHref: (route.kind === "list" || route.kind === "profile") ? hash : previous.backHref,
+        backHref:
+          route.kind === "list" || route.kind === "profile"
+            ? hash
+            : previous.backHref,
         canGoBack: currentIndex > 0,
       }));
     };
@@ -91,7 +94,11 @@ function App() {
       </header>
       <main id="main-content" className="site-main">
         {route.kind === "list" && (
-          <RecipeListPage tags={route.tags} page={route.page} query={route.query} />
+          <RecipeListPage
+            tags={route.tags}
+            page={route.page}
+            query={route.query}
+          />
         )}
         {route.kind === "login" && <LoginPage next={route.next} />}
         {route.kind === "profile" && <MyPage page={route.page} />}

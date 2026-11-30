@@ -69,7 +69,8 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
           setState((previous) => ({
             ...previous,
             loading: false,
-            error: error instanceof Error ? error.message : "조회에 실패했어요.",
+            error:
+              error instanceof Error ? error.message : "조회에 실패했어요.",
           }));
         }
       });
@@ -90,7 +91,8 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
       state.loading ||
       state.error ||
       writes.current.has(recipe.id)
-    ) return;
+    )
+      return;
     const current = new AbortController();
     writes.current.set(recipe.id, current);
     const wasFavorite = state.recipes.some((item) => item.id === recipe.id);

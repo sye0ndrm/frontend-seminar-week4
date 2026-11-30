@@ -11,7 +11,9 @@ export function FavoriteButton({ recipe }: { recipe: Recipe }) {
     return (
       <div className="favorite-action">
         <p role="alert">{auth.error}</p>
-        <button type="button" onClick={auth.refresh}>다시 확인</button>
+        <button type="button" onClick={auth.refresh}>
+          다시 확인
+        </button>
       </div>
     );
   }

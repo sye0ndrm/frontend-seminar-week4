@@ -23,7 +23,8 @@ export function readRoute(hash: string): Route {
       const next = url.searchParams.get("next") || "#/";
       return {
         kind: "login",
-        next: next.startsWith("#/") && !next.startsWith("#/login") ? next : "#/",
+        next:
+          next.startsWith("#/") && !next.startsWith("#/login") ? next : "#/",
       };
     }
     const match = url.pathname.match(/^\/recipes\/(\d+)\/?$/);

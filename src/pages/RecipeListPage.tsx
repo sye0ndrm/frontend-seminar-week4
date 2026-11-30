@@ -61,33 +61,34 @@ export function RecipeListPage({
         <h1 id="list-heading">레시피</h1>
         <p>태그를 선택해 원하는 요리를 찾아보세요.</p>
       </section>
-      <form
-        className="search-form"
-        role="search"
-        onSubmit={(event) => {
-          event.preventDefault();
-          window.location.hash = listHref(tags, 1, input.trim());
-        }}
-      >
-        <label htmlFor="recipe-search">레시피 이름 검색</label>
-        <div className="search-field">
-          <input
-            id="recipe-search"
-            type="search"
-            placeholder="어떤 요리를 찾고 있나요?"
-            value={input}
-            onChange={(event) => setInput(event.target.value)}
-          />
-          {input && (
-            <button type="button" onClick={() => setInput("")}>
-              검색어 지우기
-            </button>
-          )}
-        </div>
-        <span className="muted" aria-live="polite">
-          {searchWaiting ? "입력을 마치면 자동으로 검색해요." : ""}
-        </span>
-      </form>
+      <search>
+        <form
+          className="search-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            window.location.hash = listHref(tags, 1, input.trim());
+          }}
+        >
+          <label htmlFor="recipe-search">레시피 이름 검색</label>
+          <div className="search-field">
+            <input
+              id="recipe-search"
+              type="search"
+              placeholder="어떤 요리를 찾고 있나요?"
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+            />
+            {input && (
+              <button type="button" onClick={() => setInput("")}>
+                검색어 지우기
+              </button>
+            )}
+          </div>
+          <span className="muted" aria-live="polite">
+            {searchWaiting ? "입력을 마치면 자동으로 검색해요." : ""}
+          </span>
+        </form>
+      </search>
       {loading && <LoadingState message="레시피를 불러오는 중입니다." />}
       {error && <ErrorState message={error} onRetry={retry} />}
       <section className="filter-section" aria-label="요리 태그 필터">

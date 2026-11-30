@@ -176,5 +176,8 @@ test("검색과 태그를 함께 적용하면 검색 결과를 필터링한다",
   mockServer();
   const result = await searchRecipes("요리", ["간편 / 요리"], 19);
   assert.equal(result.total, 110);
-  assert.deepEqual(result.recipes.map((recipe) => recipe.id), [109, 110]);
+  assert.deepEqual(
+    result.recipes.map((recipe) => recipe.id),
+    [109, 110],
+  );
 });

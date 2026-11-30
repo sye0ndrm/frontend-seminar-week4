@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
+import { listHref, loginHref, readRoute } from "../src/lib/routes.ts";
+import { ApiError } from "../src/services/api.ts";
 import {
   getCurrentUser,
   loginUser,
@@ -10,11 +12,11 @@ import {
   getFavorites,
   removeFavorite,
 } from "../src/services/favoriteService.ts";
-import { ApiError } from "../src/services/api.ts";
-import { listHref, loginHref, readRoute } from "../src/lib/routes.ts";
 
 const originalFetch = globalThis.fetch;
-afterEach(() => { globalThis.fetch = originalFetch; });
+afterEach(() => {
+  globalThis.fetch = originalFetch;
+});
 
 test("로그인은 JSON과 세션 쿠키를 사용하고 사용자 정보를 반환한다", async () => {
   const user = { id: 1, username: "admin", displayName: "관리자" };
@@ -23,21 +25,30 @@ test("로그인은 JSON과 세션 쿠키를 사용하고 사용자 정보를 반
     assert.equal(options.credentials, "include");
     assert.equal(options.method, "POST");
     assert.equal(options.headers["Content-Type"], "application/json");
-    assert.deepEqual(JSON.parse(options.body), { username: "admin", password: "admin1234" });
+    assert.deepEqual(JSON.parse(options.body), {
+      username: "admin",
+      password: "admin1234",
+    });
     return Response.json(user);
   };
   assert.deepEqual(await loginUser("admin", "admin1234"), user);
 });
 
 test("로그인 상태 복원에서 401은 비로그인, 서버 오류는 실패로 구분한다", async () => {
-  globalThis.fetch = async () => Response.json({ message: "인증 필요" }, { status: 401 });
+  globalThis.fetch = async () =>
+    Response.json({ message: "인증 필요" }, { status: 401 });
   assert.equal(await getCurrentUser(), null);
-  globalThis.fetch = async () => Response.json({ message: "서버 오류" }, { status: 500 });
-  await assert.rejects(getCurrentUser(), (error) => error instanceof ApiError && error.status === 500);
+  globalThis.fetch = async () =>
+    Response.json({ message: "서버 오류" }, { status: 500 });
+  await assert.rejects(
+    getCurrentUser(),
+    (error) => error instanceof ApiError && error.status === 500,
+  );
 });
 
 test("잘못된 비밀번호는 로그인 실패로 전달한다", async () => {
-  globalThis.fetch = async () => Response.json({ message: "인증 실패" }, { status: 401 });
+  globalThis.fetch = async () =>
+    Response.json({ message: "인증 실패" }, { status: 401 });
   await assert.rejects(loginUser("admin", "wrong"), /인증 실패/);
 });
 
@@ -61,8 +72,12 @@ test("즐겨찾기 목록은 100개 제한 이후 페이지도 조회한다", as
     calls.push(skip);
     assert.equal(options.credentials, "include");
     return Response.json({
-      recipes: Array.from({ length: skip === 0 ? 100 : 5 }, (_, index) => ({ id: skip + index + 1 })),
-      total: 105, skip, limit: 100,
+      recipes: Array.from({ length: skip === 0 ? 100 : 5 }, (_, index) => ({
+        id: skip + index + 1,
+      })),
+      total: 105,
+      skip,
+      limit: 100,
     });
   };
   assert.equal((await getFavorites()).length, 105);
@@ -87,12 +102,17 @@ test("즐겨찾기 등록과 해제는 명세의 POST와 DELETE를 사용한다"
 
 test("주소에 검색어·태그·페이지를 보존한다", () => {
   assert.deepEqual(readRoute(listHref(["집밥"], 2, "김치 & 밥")), {
-    kind: "list", tags: ["집밥"], page: 2, query: "김치 & 밥",
+    kind: "list",
+    tags: ["집밥"],
+    page: 2,
+    query: "김치 & 밥",
   });
   assert.deepEqual(readRoute(loginHref("#/recipes/7")), {
-    kind: "login", next: "#/recipes/7",
+    kind: "login",
+    next: "#/recipes/7",
   });
   assert.deepEqual(readRoute("#/login?next=https://example.com"), {
-    kind: "login", next: "#/",
+    kind: "login",
+    next: "#/",
   });
 });

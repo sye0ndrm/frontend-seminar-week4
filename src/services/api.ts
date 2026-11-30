@@ -35,6 +35,7 @@ export async function request<T>(
     }
     if (
       response.status === 401 &&
+      !options.signal?.aborted &&
       path.startsWith("/favorites") &&
       typeof window !== "undefined"
     ) {

@@ -27,7 +27,9 @@ export function LoginPage({ next }: { next: string }) {
             await login(username.trim(), password);
             setPassword("");
           } catch (error) {
-            setError(error instanceof Error ? error.message : "로그인에 실패했어요.");
+            setError(
+              error instanceof Error ? error.message : "로그인에 실패했어요.",
+            );
           }
         }}
       >
@@ -52,7 +54,11 @@ export function LoginPage({ next }: { next: string }) {
           onChange={(event) => setPassword(event.target.value)}
           disabled={busy}
         />
-        {error && <p className="form-error" role="alert">{error}</p>}
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
         <button
           className="button button-primary"
           type="submit"

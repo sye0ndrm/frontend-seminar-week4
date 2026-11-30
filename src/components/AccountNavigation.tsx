@@ -11,7 +11,9 @@ export function AccountNavigation() {
         <span role="status">로그인 확인 중…</span>
       ) : user ? (
         <>
-          <a href={profileHref()}>{user.displayName || user.username}님의 마이페이지</a>
+          <a href={profileHref()}>
+            {user.displayName || user.username}님의 마이페이지
+          </a>
           <button
             type="button"
             disabled={busy}

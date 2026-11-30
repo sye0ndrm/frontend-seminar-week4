@@ -218,9 +218,7 @@ try {
   console.log("PASS: 서버 페이지네이션, 태그, 자동 검색·디바운스·응답 순서");
 
   await goto("#/me");
-  await page
-    .getByRole("heading", { name: "로그인이 필요해요" })
-    .waitFor();
+  await page.getByRole("heading", { name: "로그인이 필요해요" }).waitFor();
   await page.getByRole("link", { name: "로그인하기", exact: true }).click();
   await page.getByLabel("아이디", { exact: true }).fill("admin");
   await page.getByLabel("비밀번호", { exact: true }).fill("wrong");
@@ -281,9 +279,7 @@ try {
   await page.getByRole("button", { name: "로그아웃", exact: true }).click();
   await page.getByRole("link", { name: "로그인하고 즐겨찾기" }).waitFor();
   await goto("#/me");
-  await page
-    .getByRole("heading", { name: "로그인이 필요해요" })
-    .waitFor();
+  await page.getByRole("heading", { name: "로그인이 필요해요" }).waitFor();
   failList = true;
   await goto("#/");
   await page.getByRole("alert").filter({ hasText: "목록 요청 실패" }).waitFor();
@@ -295,7 +291,9 @@ try {
   await goto("#/login");
   await page.getByRole("heading", { name: "로그인", exact: true }).waitFor();
   assert.ok(
-    await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
   );
   assert.deepEqual(errors, []);
   await mkdir("test-results", { recursive: true });

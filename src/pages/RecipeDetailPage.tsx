@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { FavoriteButton } from "../components/FavoriteButton.tsx";
 import { RecipeImage } from "../components/RecipeCard.tsx";
 import { RecipeReview } from "../components/RecipeReview.tsx";
 import { RelatedRecipes } from "../components/RelatedRecipes.tsx";
@@ -84,6 +85,7 @@ export function RecipeDetailPage({
                   </dd>
                 </div>
               </dl>
+              <FavoriteButton recipe={recipe} />
               <div className="detail-tags">
                 {recipe.tags.map((tag) => (
                   <span key={tag}>{tag}</span>

@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { RecipeCard } from "../components/RecipeCard.tsx";
 import { ErrorState, LoadingState } from "../components/RequestState.tsx";
 import { useRecipeRequest } from "../hooks/useRecipeRequest.ts";
@@ -7,17 +7,33 @@ import {
   getRecipes,
   getRecipeTags,
   PAGE_SIZE,
+  searchRecipes,
 } from "../services/recipeService.ts";
 export function RecipeListPage({
   tags,
   page,
+  query,
 }: {
   tags: string[];
   page: number;
+  query: string;
 }) {
+  const [input, setInput] = useState(query);
+  useEffect(() => setInput(query), [query]);
+  useEffect(() => {
+    if (input.trim() === query) return;
+    const timer = setTimeout(() => {
+      window.location.hash = listHref(tags, 1, input.trim());
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [input, query, tags]);
+  const searchWaiting = input.trim() !== query;
   const load = useCallback(
-    (signal: AbortSignal) => getRecipes(tags, page, signal),
-    [tags, page],
+    (signal: AbortSignal) =>
+      query
+        ? searchRecipes(query, tags, page, signal)
+        : getRecipes(tags, page, signal),
+    [tags, page, query],
   );
   const { data, loading, error, retry } = useRecipeRequest(load);
   const tagRequest = useRecipeRequest(getRecipeTags);
@@ -33,10 +49,10 @@ export function RecipeListPage({
     const next = tags.includes(tag)
       ? tags.filter((value) => value !== tag)
       : [...tags, tag];
-    window.location.hash = listHref(next);
+    window.location.hash = listHref(next, 1, input.trim());
   };
   const goToPage = (number: number) => {
-    window.location.hash = listHref(tags, number);
+    window.location.hash = listHref(tags, number, query);
     window.scrollTo(0, 0);
   };
   return (
@@ -45,6 +61,33 @@ export function RecipeListPage({
         <h1 id="list-heading">레시피</h1>
         <p>태그를 선택해 원하는 요리를 찾아보세요.</p>
       </section>
+      <form
+        className="search-form"
+        role="search"
+        onSubmit={(event) => {
+          event.preventDefault();
+          window.location.hash = listHref(tags, 1, input.trim());
+        }}
+      >
+        <label htmlFor="recipe-search">레시피 이름 검색</label>
+        <div className="search-field">
+          <input
+            id="recipe-search"
+            type="search"
+            placeholder="어떤 요리를 찾고 있나요?"
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+          />
+          {input && (
+            <button type="button" onClick={() => setInput("")}>
+              검색어 지우기
+            </button>
+          )}
+        </div>
+        <span className="muted" aria-live="polite">
+          {searchWaiting ? "입력을 마치면 자동으로 검색해요." : ""}
+        </span>
+      </form>
       {loading && <LoadingState message="레시피를 불러오는 중입니다." />}
       {error && <ErrorState message={error} onRetry={retry} />}
       <section className="filter-section" aria-label="요리 태그 필터">
@@ -58,7 +101,7 @@ export function RecipeListPage({
             className={`filter-button ${tags.length === 0 ? "selected" : ""}`}
             aria-pressed={tags.length === 0}
             onClick={() => {
-              window.location.hash = listHref();
+              window.location.hash = listHref([], 1, input.trim());
             }}
           >
             전체
@@ -83,7 +126,7 @@ export function RecipeListPage({
           <ErrorState message={tagRequest.error} onRetry={tagRequest.retry} />
         )}
       </section>
-      {data && (
+      {data && !searchWaiting && (
         <>
           <div className="results-heading" aria-live="polite">
             <p>

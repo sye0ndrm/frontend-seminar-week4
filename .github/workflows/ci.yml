@@ -24,3 +24,15 @@ jobs:
         run: yarn check:unused
         continue-on-error: true
       - run: yarn build
+      - name: Browser integration tests
+        run: |
+          npm install --prefix "$RUNNER_TEMP/recipe-browser" --no-package-lock playwright@1.62.1
+          "$RUNNER_TEMP/recipe-browser/node_modules/.bin/playwright" install --with-deps chromium
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/recipe-browser/node_modules/playwright/index.mjs" yarn test:browser
+      - name: Upload browser results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-results
+          path: test-results/
+          if-no-files-found: ignore

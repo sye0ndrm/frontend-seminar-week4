@@ -1,26 +1,8 @@
 import type { Recipe, RecipeListResponse } from "../types/recipe.ts";
+import { request } from "./api.ts";
 
 export const PAGE_SIZE = 6;
-const API_BASE_URL = (
-  import.meta.env?.VITE_API_BASE_URL ||
-  "https://frontend-seminar-week5-server.vercel.app"
-).replace(/\/+$/, "");
 const BATCH_SIZE = 100;
-
-async function request<T>(path: string, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, { signal });
-  if (!response.ok) {
-    let message = `레시피를 불러오지 못했습니다. (${response.status})`;
-    try {
-      const body: { message?: string } = await response.json();
-      if (typeof body.message === "string") message = body.message;
-    } catch {
-      // JSON이 아닌 오류 응답에도 재시도 가능한 안내를 표시합니다.
-    }
-    throw new Error(message);
-  }
-  return response.json() as Promise<T>;
-}
 
 function requestPage(
   path: string,
@@ -34,7 +16,8 @@ function requestPage(
     sortBy: "id",
     order: "asc",
   });
-  return request(`${path}?${params}`, signal);
+  const separator = path.includes("?") ? "&" : "?";
+  return request(`${path}${separator}${params}`, { signal });
 }
 
 async function readPage(
@@ -85,7 +68,7 @@ async function readTagUnion(
 }
 
 export function getRecipeTags(signal?: AbortSignal): Promise<string[]> {
-  return request("/recipes/tags", signal);
+  return request("/recipes/tags", { signal });
 }
 
 export async function getRecipes(
@@ -118,7 +101,7 @@ export function getRecipeById(
   id: number,
   signal?: AbortSignal,
 ): Promise<Recipe> {
-  return request(`/recipes/${id}`, signal);
+  return request(`/recipes/${id}`, { signal });
 }
 
 export async function getRelatedRecipes(
@@ -127,4 +110,38 @@ export async function getRelatedRecipes(
 ): Promise<Recipe[]> {
   const recipes = await readTagUnion(recipe.tags, signal);
   return recipes.filter((item) => item.id !== recipe.id);
+}
+
+export async function searchRecipes(
+  query: string,
+  tags: string[],
+  page: number,
+  signal?: AbortSignal,
+): Promise<RecipeListResponse> {
+  const path = `/recipes/search?q=${encodeURIComponent(query.trim())}`;
+  // 검색 API에는 태그 조건이 없어 검색 결과 전체에 기존 OR 필터를 적용합니다.
+  if (tags.length === 0) return readPage(path, page, signal);
+  const recipes: Recipe[] = [];
+  let skip = 0;
+  while (true) {
+    const result = await requestPage(path, BATCH_SIZE, skip, signal);
+    recipes.push(...result.recipes);
+    skip += result.recipes.length;
+    if (skip >= result.total) break;
+    if (result.recipes.length === 0) {
+      throw new Error("검색 결과를 모두 불러오지 못했습니다.");
+    }
+  }
+  const filtered = recipes.filter((recipe) =>
+    tags.some((tag) => recipe.tags.includes(tag)),
+  );
+  const lastPage = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const validPage = Math.max(1, Math.min(page, lastPage));
+  const offset = (validPage - 1) * PAGE_SIZE;
+  return {
+    recipes: filtered.slice(offset, offset + PAGE_SIZE),
+    total: filtered.length,
+    skip: offset,
+    limit: PAGE_SIZE,
+  };
 }

@@ -1,6 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
+import { AuthProvider } from "./contexts/AuthContext.tsx";
+import { FavoritesProvider } from "./contexts/FavoritesContext.tsx";
 import App from "./App.tsx";
 
 const root = document.getElementById("root");
@@ -11,6 +13,10 @@ if (!root) {
 
 createRoot(root).render(
   <StrictMode>
-    <App />
+    <AuthProvider>
+      <FavoritesProvider>
+        <App />
+      </FavoritesProvider>
+    </AuthProvider>
   </StrictMode>,
 );

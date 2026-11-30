@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://frontend-seminar-week5-server.vercel.app/:path*"
+    }
+  ]
+}

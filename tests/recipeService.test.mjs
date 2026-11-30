@@ -5,6 +5,7 @@ import {
   getRecipes,
   getRecipeTags,
   getRelatedRecipes,
+  searchRecipes,
 } from "../src/services/recipeService.ts";
 
 const originalFetch = globalThis.fetch;
@@ -21,7 +22,8 @@ function mockServer() {
   const calls = [];
   globalThis.fetch = async (input, options) => {
     options?.signal?.throwIfAborted();
-    const url = new URL(input);
+    const url = new URL(input, "https://recipes.local");
+    url.pathname = url.pathname.replace(/^\/api/, "");
     calls.push(url);
     if (url.pathname === "/recipes/tags") {
       return Response.json(["간편 / 요리", "집밥"]);
@@ -155,4 +157,24 @@ test("취소 신호를 실제 요청까지 전달한다", async () => {
   controller.abort();
   await assert.rejects(pending, { name: "AbortError" });
   assert.equal(receivedSignal, controller.signal);
+});
+
+test("검색은 이름 검색 API에 인코딩된 q와 페이지 조건을 전달한다", async () => {
+  let received;
+  globalThis.fetch = async (input) => {
+    received = new URL(input, "https://recipes.local");
+    return Response.json({ recipes: [], total: 12, skip: 6, limit: 6 });
+  };
+  await searchRecipes(" 김치 & 밥 ", [], 2);
+  assert.equal(received.pathname, "/api/recipes/search");
+  assert.equal(received.searchParams.get("q"), "김치 & 밥");
+  assert.equal(received.searchParams.get("skip"), "6");
+  assert.equal(received.searchParams.get("limit"), "6");
+});
+
+test("검색과 태그를 함께 적용하면 검색 결과를 필터링한다", async () => {
+  mockServer();
+  const result = await searchRecipes("요리", ["간편 / 요리"], 19);
+  assert.equal(result.total, 110);
+  assert.deepEqual(result.recipes.map((recipe) => recipe.id), [109, 110]);
 });
